@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Stock - Consumibles de Oficina</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Navegación -->
+        <nav class="navbar">
+            <div class="nav-content">
+                <h1 class="logo">📦 Stock Office</h1>
+                <ul class="nav-menu">
+                    <li><a href="#" data-section="dashboard" class="nav-link active">Dashboard</a></li>
+                    <li><a href="#" data-section="inventory" class="nav-link">Inventario</a></li>
+                    <li><a href="#" data-section="add-product" class="nav-link">Agregar Producto</a></li>
+                    <li><a href="#" data-section="reports" class="nav-link">Reportes</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Contenido principal -->
+        <main class="content">
+
+            <!-- Dashboard -->
+            <section id="dashboard" class="section active">
+                <h2>Dashboard</h2>
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-info">
+                            <p class="stat-label">Total de Productos</p>
+                            <p class="stat-value" id="total-products">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⚠️</div>
+                        <div class="stat-info">
+                            <p class="stat-label">Stock Bajo</p>
+                            <p class="stat-value" id="low-stock-count">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-info">
+                            <p class="stat-label">Valor Total</p>
+                            <p class="stat-value" id="total-value">$0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-info">
+                            <p class="stat-label">Movimientos Hoy</p>
+                            <p class="stat-value" id="today-movements">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alerts-section">
+                    <h3>Alertas</h3>
+                    <div id="alerts-container" class="alerts-container">
+                        <!-- Las alertas se agregan aquí dinámicamente -->
+                    </div>
+                </div>
+
+                <div class="recent-movements">
+                    <h3>Movimientos Recientes</h3>
+                    <div id="recent-movements" class="movements-list">
+                        <!-- Los movimientos se agregan aquí dinámicamente -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Inventario -->
+            <section id="inventory" class="section">
+                <h2>Inventario</h2>
+                <div class="search-section">
+                    <input type="text" id="search-input" placeholder="Buscar producto...">
+                    <select id="sort-select">
+                        <option value="name">Ordenar por Nombre</option>
+                        <option value="stock">Ordenar por Stock</option>
+                        <option value="price">Ordenar por Precio</option>
+                    </select>
+                </div>
+                <div id="inventory-list" class="inventory-list">
+                    <!-- La lista de productos se genera aquí dinámicamente -->
+                </div>
+            </section>
+
+            <!-- Agregar Producto -->
+            <section id="add-product" class="section">
+                <h2>Agregar Nuevo Producto</h2>
+                <form id="product-form" class="product-form">
+                    <div class="form-group">
+                        <label for="product-name">Nombre del Producto:</label>
+                        <input type="text" id="product-name" required placeholder="Ej: Papel A4">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-category">Categoría:</label>
+                        <select id="product-category" required>
+                            <option value="">Seleccionar categoría</option>
+                            <option value="Papel">Papel</option>
+                            <option value="Bolígrafos">Bolígrafos</option>
+                            <option value="Pegamento">Pegamento</option>
+                            <option value="Grapas">Grapas</option>
+                            <option value="Carpetas">Carpetas</option>
+                            <option value="Tóner">Tóner</option>
+                            <option value="Otros">Otros</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-stock">Stock Inicial:</label>
+                        <input type="number" id="product-stock" required min="0" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-min-stock">Stock Mínimo:</label>
+                        <input type="number" id="product-min-stock" required min="0" placeholder="5" value="5">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-price">Precio Unitario ($):</label>
+                        <input type="number" id="product-price" required min="0" step="0.01" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-supplier">Proveedor:</label>
+                        <input type="text" id="product-supplier" placeholder="Nombre del proveedor">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Agregar Producto</button>
+                </form>
+            </section>
+
+            <!-- Reportes -->
+            <section id="reports" class="section">
+                <h2>Reportes</h2>
+                <div class="reports-controls">
+                    <button class="btn btn-secondary" id="export-csv">📥 Exportar a CSV</button>
+                    <button class="btn btn-secondary" id="export-pdf">📄 Generar PDF</button>
+                    <button class="btn btn-secondary" id="clear-data">🗑️ Limpiar Datos</button>
+                </div>
+                <div id="reports-container">
+                    <!-- Los reportes se generan aquí -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Modal para editar producto -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Editar Producto</h2>
+            <form id="edit-form" class="product-form">
+                <input type="hidden" id="edit-product-id">
+                <div class="form-group">
+                    <label for="edit-product-name">Nombre:</label>
+                    <input type="text" id="edit-product-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-product-stock">Stock:</label>
+                    <input type="number" id="edit-product-stock" required min="0">
+                </div>
+                <div class="form-group">
+                    <label for="edit-product-min-stock">Stock Mínimo:</label>
+                    <input type="number" id="edit-product-min-stock" required min="0">
+                </div>
+                <div class="form-group">
+                    <label for="edit-product-price">Precio Unitario:</label>
+                    <input type="number" id="edit-product-price" required min="0" step="0.01">
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para movimientos -->
+    <div id="movement-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Registrar Movimiento</h2>
+            <form id="movement-form" class="product-form">
+                <input type="hidden" id="movement-product-id">
+                <div class="form-group">
+                    <label for="movement-type">Tipo de Movimiento:</label>
+                    <select id="movement-type" required>
+                        <option value="entrada">Entrada (Compra)</option>
+                        <option value="salida">Salida (Uso)</option>
+                        <option value="ajuste">Ajuste</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="movement-quantity">Cantidad:</label>
+                    <input type="number" id="movement-quantity" required min="1" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label for="movement-note">Nota:</label>
+                    <textarea id="movement-note" placeholder="Agregar una nota (opcional)"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Registrar Movimiento</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
